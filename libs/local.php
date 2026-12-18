@@ -117,96 +117,372 @@ trait VolvoLocalLib
     private static $VOLVO_TYRE_STATE_LOW_PRESSURE = 3;
     private static $VOLVO_TYRE_STATE_HIGH_PRESSURE = 4;
 
+    // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
+    private function ModuleVarProfile(string $ident)
+    {
+        switch ($ident) {
+            case 'Volvo.Failure':
+                $def = [
+                    'varType'      => VARIABLETYPE_BOOLEAN,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
+                        ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Volvo.TriggerCommand':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_TRIGGER_COMMAND_EXECUTE, 'Name' => $this->Translate('Execute'), 'Farbe' => 0x3ADF00],
+                        ['Wert' => self::$VOLVO_TRIGGER_COMMAND_PENDING, 'Name' => $this->Translate('Pending'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Volvo.EngineState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_ENGINE_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => 0xEE0000],
+                        ['Wert' => self::$VOLVO_ENGINE_STATE_STOPPED, 'Name' => $this->Translate('stopped'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_ENGINE_STATE_RUNNING, 'Name' => $this->Translate('running'), 'Farbe' => 0x228B22],
+                    ],
+                ];
+                break;
+            case 'Volvo.ConnectionState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_CONNECTION_STATE_UNSPECIFIED, 'Name' => $this->Translate('unspecified'), 'Farbe' => 0xEE0000],
+                        ['Wert' => self::$VOLVO_CONNECTION_STATE_CONNECTED, 'Name' => $this->Translate('connected'), 'Farbe' => 0x228B22],
+                        ['Wert' => self::$VOLVO_CONNECTION_STATE_DISCONNECTED, 'Name' => $this->Translate('disconnected'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_CONNECTION_STATE_FAULT, 'Name' => $this->Translate('fault'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Volvo.ChargingState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_UNSPECIFIED, 'Name' => $this->Translate('unspecified'), 'Farbe' => 0xEE0000],
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_IDLE, 'Name' => $this->Translate('idle'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_SCHEDULED, 'Name' => $this->Translate('scheduled'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_CHARGING, 'Name' => $this->Translate('charging'), 'Farbe' => 0x228B22],
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_DONE, 'Name' => $this->Translate('done'), 'Farbe' => 0x0000FF],
+                        ['Wert' => self::$VOLVO_CHARGING_STATE_ERROR, 'Name' => $this->Translate('error'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Volvo.CentralLockState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_UNLOCKED, 'Name' => $this->Translate('unlocked'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_LOCKED, 'Name' => $this->Translate('locked'), 'Farbe' => -1],
+                    ],
+                ];
+                break;
+            case 'Volvo.DoorState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_DOOR_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_DOOR_STATE_OPEN, 'Name' => $this->Translate('open'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_DOOR_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_DOOR_STATE_AJAR, 'Name' => $this->Translate('ajar'), 'Farbe' => -1],
+                    ],
+                ];
+                break;
+            case 'Volvo.WindowState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_WINDOW_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_WINDOW_STATE_OPEN, 'Name' => $this->Translate('open'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_WINDOW_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_WINDOW_STATE_AJAR, 'Name' => $this->Translate('ajar'), 'Farbe' => -1],
+                    ],
+                ];
+                break;
+            case 'Volvo.TyreState':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => '',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [
+                        ['Wert' => self::$VOLVO_TYRE_STATE_UNSPECIFIED, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_TYRE_STATE_NO_WARNING, 'Name' => $this->Translate('ok'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_TYRE_STATE_VERY_LOW_PRESSURE, 'Name' => $this->Translate('very low pressure'), 'Farbe' => 0xEE0000],
+                        ['Wert' => self::$VOLVO_TYRE_STATE_LOW_PRESSURE, 'Name' => $this->Translate('low pressure'), 'Farbe' => 0xEE0000],
+                        ['Wert' => self::$VOLVO_TYRE_STATE_HIGH_PRESSURE, 'Name' => $this->Translate('high pressure'), 'Farbe' => 0xEE0000],
+                    ],
+                ];
+                break;
+            case 'Volvo.Mileage':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' km',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Distance',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.FuelAmount':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' l',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Range':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' km',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Location':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' °',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 5,
+                    'icon'         => 'Car',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Altitude':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' m',
+                    'min'          => 0,
+                    'max'          => 360,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindDirection',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Heading':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' °',
+                    'min'          => 0,
+                    'max'          => 360,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'WindDirection',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.BatteryCapacity':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' kWh',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.BatteryChargeLevel':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' %',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Minutes':
+                $def = [
+                    'varType'      => VARIABLETYPE_INTEGER,
+                    'suffix'       => ' min',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => '',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.FuelConsumption':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' l/100km',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.EnergyConsumption':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' kWh/100km',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Speed':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' km/h',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 0,
+                    'icon'         => 'Gauge',
+                    'associations' => [],
+                ];
+                break;
+            case 'Volvo.Distance':
+                $def = [
+                    'varType'      => VARIABLETYPE_FLOAT,
+                    'suffix'       => ' km',
+                    'min'          => 0,
+                    'max'          => 0,
+                    'stepSize'     => 0,
+                    'digits'       => 1,
+                    'icon'         => 'Distance',
+                    'associations' => [],
+                ];
+                break;
+            default:
+                $def = false;
+                break;
+        }
+        return $def;
+    }
+
+    private function ModuleVarProfileNames()
+    {
+        return [
+            'Volvo.Failure',
+            'Volvo.TriggerCommand',
+            'Volvo.EngineState',
+            'Volvo.ConnectionState',
+            'Volvo.ChargingState',
+            'Volvo.CentralLockState',
+            'Volvo.DoorState',
+            'Volvo.WindowState',
+            'Volvo.TyreState',
+            'Volvo.Mileage',
+            'Volvo.FuelAmount',
+            'Volvo.Range',
+            'Volvo.Location',
+            'Volvo.Altitude',
+            'Volvo.Heading',
+            'Volvo.BatteryCapacity',
+            'Volvo.BatteryChargeLevel',
+            'Volvo.Minutes',
+            'Volvo.FuelConsumption',
+            'Volvo.EnergyConsumption',
+            'Volvo.Speed',
+            'Volvo.Distance',
+        ];
+    }
+
     private function InstallVarProfiles(bool $reInstall = false)
     {
-        $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
+        if ($reInstall) {
+            $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);
+        }
 
-        $associations = [
-            ['Wert' => false, 'Name' => $this->Translate('No'), 'Farbe' => -1],
-            ['Wert' => true, 'Name' => $this->Translate('Yes'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Volvo.Failure', VARIABLETYPE_BOOLEAN, '', 0, 0, 0, 0, '', $associations, $reInstall);
+        $idents = $this->ModuleVarProfileNames();
+        foreach ($idents as $ident) {
+            $def = $this->ModuleVarProfile($ident);
+            $this->CreateVarProfile($ident, $def['varType'], $def['suffix'], $def['min'], $def['max'], $def['stepSize'], $def['digits'], $def['icon'], $def['associations'], $reInstall);
+        }
+    }
 
-        $associations = [
-            ['Wert' => self::$VOLVO_TRIGGER_COMMAND_EXECUTE, 'Name' => $this->Translate('Execute'), 'Farbe' => 0x3ADF00],
-            ['Wert' => self::$VOLVO_TRIGGER_COMMAND_PENDING, 'Name' => $this->Translate('Pending'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Volvo.TriggerCommand', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_ENGINE_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$VOLVO_ENGINE_STATE_STOPPED, 'Name' => $this->Translate('stopped'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_ENGINE_STATE_RUNNING, 'Name' => $this->Translate('running'), 'Farbe' => 0x228B22],
-        ];
-        $this->CreateVarProfile('Volvo.EngineState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_CONNECTION_STATE_UNSPECIFIED, 'Name' => $this->Translate('unspecified'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$VOLVO_CONNECTION_STATE_CONNECTED, 'Name' => $this->Translate('connected'), 'Farbe' => 0x228B22],
-            ['Wert' => self::$VOLVO_CONNECTION_STATE_DISCONNECTED, 'Name' => $this->Translate('disconnected'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_CONNECTION_STATE_FAULT, 'Name' => $this->Translate('fault'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Volvo.ConnectionState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_CHARGING_STATE_UNSPECIFIED, 'Name' => $this->Translate('unspecified'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$VOLVO_CHARGING_STATE_IDLE, 'Name' => $this->Translate('idle'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_CHARGING_STATE_SCHEDULED, 'Name' => $this->Translate('scheduled'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_CHARGING_STATE_CHARGING, 'Name' => $this->Translate('charging'), 'Farbe' => 0x228B22],
-            ['Wert' => self::$VOLVO_CHARGING_STATE_DONE, 'Name' => $this->Translate('done'), 'Farbe' => 0x0000FF],
-            ['Wert' => self::$VOLVO_CHARGING_STATE_ERROR, 'Name' => $this->Translate('error'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Volvo.ChargingState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_UNLOCKED, 'Name' => $this->Translate('unlocked'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_CENTRALLOCK_STATE_LOCKED, 'Name' => $this->Translate('locked'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('Volvo.CentralLockState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_DOOR_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_DOOR_STATE_OPEN, 'Name' => $this->Translate('open'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_DOOR_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_DOOR_STATE_AJAR, 'Name' => $this->Translate('ajar'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('Volvo.DoorState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_WINDOW_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_WINDOW_STATE_OPEN, 'Name' => $this->Translate('open'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_WINDOW_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_WINDOW_STATE_AJAR, 'Name' => $this->Translate('ajar'), 'Farbe' => -1],
-        ];
-        $this->CreateVarProfile('Volvo.WindowState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $associations = [
-            ['Wert' => self::$VOLVO_TYRE_STATE_UNSPECIFIED, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_TYRE_STATE_NO_WARNING, 'Name' => $this->Translate('ok'), 'Farbe' => -1],
-            ['Wert' => self::$VOLVO_TYRE_STATE_VERY_LOW_PRESSURE, 'Name' => $this->Translate('very low pressure'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$VOLVO_TYRE_STATE_LOW_PRESSURE, 'Name' => $this->Translate('low pressure'), 'Farbe' => 0xEE0000],
-            ['Wert' => self::$VOLVO_TYRE_STATE_HIGH_PRESSURE, 'Name' => $this->Translate('high pressure'), 'Farbe' => 0xEE0000],
-        ];
-        $this->CreateVarProfile('Volvo.TyreState', VARIABLETYPE_INTEGER, '', 0, 0, 0, 0, '', $associations, $reInstall);
-
-        $this->CreateVarProfile('Volvo.Mileage', VARIABLETYPE_INTEGER, ' km', 0, 0, 0, 0, 'Distance', [], $reInstall);
-        $this->CreateVarProfile('Volvo.FuelAmount', VARIABLETYPE_FLOAT, ' l', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Volvo.Range', VARIABLETYPE_FLOAT, ' km', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-
-        $this->CreateVarProfile('Volvo.Location', VARIABLETYPE_FLOAT, ' °', 0, 0, 0, 5, 'Car', [], $reInstall);
-        $this->CreateVarProfile('Volvo.Altitude', VARIABLETYPE_INTEGER, ' m', 0, 360, 0, 0, 'WindDirection', [], $reInstall);
-        $this->CreateVarProfile('Volvo.Heading', VARIABLETYPE_INTEGER, ' °', 0, 360, 0, 0, 'WindDirection', [], $reInstall);
-
-        $this->CreateVarProfile('Volvo.BatteryCapacity', VARIABLETYPE_FLOAT, ' kWh', 0, 0, 0, 1, '', [], $reInstall);
-        $this->CreateVarProfile('Volvo.BatteryChargeLevel', VARIABLETYPE_FLOAT, ' %', 0, 0, 0, 0, '', [], $reInstall);
-
-        $this->CreateVarProfile('Volvo.Minutes', VARIABLETYPE_INTEGER, ' min', 0, 0, 0, 0, '', [], $reInstall);
-
-        $this->CreateVarProfile('Volvo.FuelConsumption', VARIABLETYPE_FLOAT, ' l/100km', 0, 0, 0, 1, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Volvo.EnergyConsumption', VARIABLETYPE_FLOAT, ' kWh/100km', 0, 0, 0, 1, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Volvo.Speed', VARIABLETYPE_FLOAT, ' km/h', 0, 0, 0, 0, 'Gauge', [], $reInstall);
-        $this->CreateVarProfile('Volvo.Distance', VARIABLETYPE_FLOAT, ' km', 0, 0, 0, 1, 'Distance', [], $reInstall);
+    // Darstellung statt Variablenprofil (aufgerufen von CommonMaintainVariable(), nur wenn Darstellungen gewählt sind)
+    private function ModuleMaintainVariable(string $ident, string $profile, bool $withAction)
+    {
+        $def = $this->ModuleVarProfile($profile);
+        if ($def == false) {
+            return null;
+        }
+        return $this->VarProfile2Presentation($def, $withAction);
     }
 
     private function DriveTypeMapping()

@@ -30,8 +30,6 @@ class VolvoConfig extends IPSModule
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
         $this->RegisterAttributeString('DataCache', json_encode([]));
 
-        $this->InstallVarProfiles(false);
-
         $this->ConnectParent('{E730BFFA-6E1F-F615-D1B3-4D43A13B7285}');
     }
 
@@ -272,13 +270,21 @@ class VolvoConfig extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
         }
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = [
+            'type'     => 'ExpansionPanel',
+            'caption'  => 'Expert area',
+            'expanded' => false,
+            'items'    => [
+                $this->GetInformationFormItem(),
+            ],
+        ];
+
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;

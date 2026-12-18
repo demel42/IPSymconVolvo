@@ -1,4 +1,4 @@
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -22,7 +22,7 @@ Realisiert ist sowohl der Abruf der Daten als auch die relevanten Befehle.
 
 ## 2. Voraussetzungen
 
-- IP-Symcon ab Version 6.0
+- IP-Symcon ab Version 8.0
 
 ## 3. Installation
 
@@ -63,6 +63,12 @@ Entsperrt die Türen
 | Benutzername            | string  |              | Volvo-Konto: Benutzerkennung |
 | Passwort                | string  |              | Volvo-Konto: Passwort |
 | VCC API Key             | string  |              | Schlüssel der Volvo-API Application |
+| Region der Volvo ID     | string  | local        | _Europa und übrige Länder_ (`local`) oder _Amerika_ (`federated`); wird bei der Anmeldung abgefragt |
+|                         |         |              | |
+| - Protokollierung und Debug - | |              | |
+| Daten der API-Aufrufe sammeln | boolean | true   | Statistik der API-Aufrufe (Anzeige/Löschen direkt darunter) |
+
+Geheimnisse (Tokens, Passwörter, Codes) werden im Debug ausgeblendet; im Panel _Protokollierung und Debug_ lassen sie sich für eine begrenzte Zeit einblenden.
 
 **Hinweis: die Anmeldung via IP-Symcon funktioniert zur Zeit noch nicht!**
 
@@ -73,6 +79,7 @@ Entsperrt die Türen
 | Anmeldung mit Code durchführen | _[1]_ |
 | Bei Volvo anmelden | _[2]_ |
 | Zugang prüfen | Prüft, ob die Angaben korrekt sind |
+| Experten-Bereich | Token löschen, Modul-Informationen, Ressourcenverbrauch |
 
 _[1]_: die Methode gilt für die Anmeldung bei dem [Volvo-Entwicklerkonto](https://developer.volvocars.com) mit dem *VCC API key* der eigenen *API application*. Hier wir nach Anforderung ein OTP (ein Code) an die im Konto hinterlegten Mailadresse geschickt, mitbdem die Anmeldung bestätigt wird.
 Die Anmeldung läuft seit dem 26.10.2026 über den öffentlichen Client der Volvo Cars App (Authorization Code mit PKCE, Tokens per DPoP an einen eigenen Schlüssel gebunden). Dafür wird die PHP-Erweiterung *openssl* benötigt. Nach dem Update ist einmalig eine neue Anmeldung nötig. Die Lebensdauer des Refresh-Tokens ist nicht dokumentiert; läuft die Anmeldung ab, geht die Instanz auf *nicht angemeldet* und die Anmeldung mit Code muss wiederholt werden.
@@ -81,6 +88,12 @@ _[2]_: die Methode ist für die Anmeldung via IP-Symcon
 ### b. VolvoConfig
 
 keine Einstellungen
+
+#### Aktionen
+
+| Bezeichnung      | Beschreibung |
+| :--------------- | :----------- |
+| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ### c. VolvoVehicle
 
@@ -93,17 +106,28 @@ keine Einstellungen
 | Fahrgestellnummer         |         |              | wird vom Konfigurator gesetzt |
 | Antriebsart               |         |              | wird vom Konfigurator gesetzt |
 |                           |         |              | |
-| Aktualisierungsintervall  | integer | 0            | Aktualisierungsintervall in Sekunden |
+| Aktualisierungsintervall  | integer | 60           | Aktualisierungsintervall in Minuten |
+|                           |         |              | |
+| Darstellungen statt Variablenprofilen | boolean | _[1]_ | Darstellungen statt Variablenprofilen verwenden (ab Symcon 9.0) _[1]_ |
+|                           |         |              | |
+| - Protokollierung und Debug - | |              | |
+| Meldung bei inaktivem Gateway | boolean | true     | Meldung im Log, wenn das Gateway (VolvoIO) nicht aktiv ist |
+
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Die Variablen erhalten statt der Variablenprofile des Moduls (`Volvo.*`) Darstellungen (_Wertanzeige_ mit Einheit, Nachkommastellen und ggf. Texten; die Befehls-Variablen als _Aufzählung_, solange das Fahrzeug den Befehl anbietet).
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang. Unter Symcon < 9.0 ist die Einstellung nicht sichtbar.
 
 #### Aktionen
 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Aktualisere Status         | Daten abrufen |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
 
 ### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, siehe _[1]_ bei VolvoVehicle):
 * Boolean<br>
 Volvo.Failure
 
@@ -117,6 +141,7 @@ Volvo.EngineState,
 Volvo.Heading,
 Volvo.Mileage,
 Volvo.Minutes,
+Volvo.TriggerCommand,
 Volvo.TyreState,
 Volvo.WindowState
 
@@ -147,34 +172,4 @@ Volvo.Speed
 
 ## 7. Versions-Historie
 
-- 1.5 @ 04.11.2026 07:07
-  - Fix: Anmeldung nach Abschaltung des Volvo-Clients angepasst (Änderung dankenswerterweise durch @PeterChrisben)
-
-- 1.4 @ 11.05.2026 14:55
-  - Fix: Änderung von deprecated php code
-  - Fix: Änderung der API bei der Verarbeitung des OTP-Codes im Login nachgeführt
-  - Verbesserung: Verbindungstyp "über IP-Symcon" wird als "derzeit nicht funktionsfähig" ausgewiesen
-  - Verbesserung: beim Löschen einer Instanz werden die zugehörigen WebOAuth-Einträge ebenfalls gelöscht
-  - update submodule CommonStubs
-
-- 1.3 @ 22.10.2025 08:39
-  - Fix: Änderungen an der API zum 31.12.2025 nachgeführt ("/energy" nun als "v2" und "/extended-vehicle" in "/connected-vehicle" enthalten)
-
-- 1.2 @ 10.08.2025 20:04
-  - Fix: aktuelle API-Version legt Wert auf https (obwohl in den Daten nur http geliefert wird)
-
-- 1.1.3 @ 02.01.2025 14:28
-  - Fix: fehlende Übersetzung nachgeführt
-
-- 1.1.2 @ 25.12.2024 11:10
-  - Verbesserung: kosmetische Nacharbeiten
-  - update submodule CommonStubs
-
-- 1.1.1 @ 06.11.2024 10:02
-  - Verbesserung: Anmeldung ist nun reboot-fest
-
-- 1.1 @ 03.11.2024 15:05
-  - Neu: Implementierung der Anmeldung am Entwicklerkonto mit OTP
-
-- 1.0 @ 14.08.2024 12:48
-  - Initiale Version
+Siehe [CHANGELOG.md](CHANGELOG.md).

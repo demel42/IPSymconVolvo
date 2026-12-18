@@ -86,6 +86,7 @@ class VolvoIO extends IPSModule
 
         $this->RegisterPropertyString('username', '');
         $this->RegisterPropertyString('password', '');
+        $this->RegisterPropertyString('volvoid_region', 'local');
 
         $this->RegisterPropertyBoolean('collectApiCallStats', true);
 
@@ -97,8 +98,6 @@ class VolvoIO extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
@@ -289,6 +288,21 @@ class VolvoIO extends IPSModule
                         'type'    => 'PasswordTextBox',
                         'caption' => 'Password'
                     ],
+                    [
+                        'type'    => 'Select',
+                        'name'    => 'volvoid_region',
+                        'caption' => 'Region of the Volvo ID',
+                        'options' => [
+                            [
+                                'caption' => 'Europe and other countries',
+                                'value'   => 'local',
+                            ],
+                            [
+                                'caption' => 'Americas',
+                                'value'   => 'federated',
+                            ],
+                        ],
+                    ],
                 ],
                 'caption' => 'Account data',
             ];
@@ -318,11 +332,7 @@ class VolvoIO extends IPSModule
             ];
         }
 
-        $formElements[] = [
-            'type'    => 'CheckBox',
-            'name'    => 'collectApiCallStats',
-            'caption' => 'Collect data of API calls'
-        ];
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements(true));
 
         return $formElements;
     }
@@ -334,7 +344,7 @@ class VolvoIO extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -401,7 +411,6 @@ class VolvoIO extends IPSModule
         ];
 
         $items = [
-            $this->GetInstallVarProfilesFormItem(),
             [
                 'type'    => 'Button',
                 'caption' => 'Clear token',
@@ -409,10 +418,7 @@ class VolvoIO extends IPSModule
             ],
         ];
 
-        $collectApiCallStats = $this->ReadPropertyBoolean('collectApiCallStats');
-        if ($collectApiCallStats) {
-            $items[] = $this->GetApiCallStatsFormItem();
-        }
+        $items[] = $this->GetInformationFormItem();
 
         $formActions[] = [
             'type'     => 'ExpansionPanel',
@@ -421,7 +427,6 @@ class VolvoIO extends IPSModule
             'items'    => $items,
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -665,6 +670,15 @@ class VolvoIO extends IPSModule
         $page = $this->AuthParsePage(isset($ret['html']) ? $ret['html'] : '');
         $this->SendDebug(__FUNCTION__, 'page=' . print_r($page, true), 0);
         $err = isset($ret['err']) && $ret['err'] != '' ? $ret['err'] : '';
+        // seit 12/2026 fragt Volvo vor der Anmeldung die Region der Volvo ID ab
+        if ($err == '' && $page['pageId'] == 'region-select' && $page['loginAction'] != '') {
+            $region = $this->ReadPropertyString('volvoid_region');
+            $this->SendDebug(__FUNCTION__, '*** step 1a: select region "' . $region . '"', 0);
+            $ret = $this->AuthFetch('POST', $page['loginAction'], ['region' => $region], $cookies);
+            $page = $this->AuthParsePage(isset($ret['html']) ? $ret['html'] : '');
+            $this->SendDebug(__FUNCTION__, 'page=' . print_r($page, true), 0);
+            $err = isset($ret['err']) && $ret['err'] != '' ? $ret['err'] : '';
+        }
         if ($err == '' && ($page['pageId'] != 'login' || $page['loginAction'] == '')) {
             $err = 'unexpected login page "' . $page['pageId'] . '"';
         }
@@ -935,27 +949,25 @@ class VolvoIO extends IPSModule
 
     protected function ProcessOAuthData()
     {
-        if (isset($_GET['code']) == false) {
-            $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . print_r($_GET, true), 0);
-            $this->SetRefreshToken('');
-            $this->SetAccessToken('');
-            $this->MaintainStatus(self::$IS_NOLOGIN);
+        $oldStatus = $this->GetStatus();
+
+        $code = (string) ($_GET['code'] ?? '');
+        if ($code == '') {
+            $this->SendDebug(__FUNCTION__, 'code missing, _GET=' . $this->MaskSecrets($_GET), 0);
+            $this->OAuthFailed($oldStatus);
             return;
         }
 
-        $code = $_GET['code'];
-        $this->SendDebug(__FUNCTION__, 'code=' . $code, 0);
+        $this->SendDebug(__FUNCTION__, $this->MaskSecrets('code=' . $code, [$code], ['code']), 0);
 
         $jdata = $this->Call4ApiAccessToken(['code' => $code]);
         if ($jdata == false) {
             $this->SendDebug(__FUNCTION__, 'got no token', 0);
-            $this->SetRefreshToken('');
-            $this->SetAccessToken('');
-            $this->MaintainStatus(self::$IS_NOLOGIN);
+            $this->OAuthFailed($oldStatus);
             return false;
         }
 
-        $this->SendDebug(__FUNCTION__, 'jdata=' . print_r($jdata, true), 0);
+        $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskSecrets($jdata), 0);
         $access_token = $jdata['access_token'];
         $expiration = time() + $jdata['expires_in'];
         $this->SetAccessToken($access_token, $expiration);
@@ -968,11 +980,23 @@ class VolvoIO extends IPSModule
         }
     }
 
+    // fehlgeschlagener Rückruf: eine bestehende Anmeldung bleibt erhalten
+    private function OAuthFailed(int $oldStatus)
+    {
+        if ($this->GetRefreshToken() == '') {
+            $this->SetAccessToken('');
+            $this->MaintainStatus(self::$IS_NOLOGIN);
+        } else {
+            $this->SendDebug(__FUNCTION__, 'keep existing login', 0);
+            $this->MaintainStatus($oldStatus);
+        }
+    }
+
     protected function Call4ApiAccessToken($content)
     {
         $url = 'https://oauth.ipmagic.de/access_token/' . $this->oauthIdentifer;
         $this->SendDebug(__FUNCTION__, 'url=' . $url, 0);
-        $this->SendDebug(__FUNCTION__, '    content=' . print_r($content, true), 0);
+        $this->SendDebug(__FUNCTION__, '    content=' . $this->MaskSecrets($content, [], ['code']), 0);
 
         $statuscode = 0;
         $err = '';
@@ -991,8 +1015,8 @@ class VolvoIO extends IPSModule
         $duration = round(microtime(true) - $time_start, 2);
         $httpcode = 0;
         if ($cdata == false) {
-            $this->LogMessage('file_get_contents() failed: url=' . $url . ', context=' . print_r($context, true), KL_WARNING);
-            $this->SendDebug(__FUNCTION__, 'file_get_contents() failed: url=' . $url . ', context=' . print_r($context, true), 0);
+            $this->LogMessage('file_get_contents() failed: url=' . $url, KL_WARNING);
+            $this->SendDebug(__FUNCTION__, 'file_get_contents() failed: url=' . $url, 0);
         } else {
             if (IPS_GetKernelVersion() >= 8.5) {
                 $http_response_header = http_get_last_response_headers();
@@ -1000,12 +1024,12 @@ class VolvoIO extends IPSModule
             if (isset($http_response_header[0]) && preg_match('/HTTP\/[0-9\.]+\s+([0-9]*)/', $http_response_header[0], $r)) {
                 $httpcode = $r[1];
             } else {
-                $this->LogMessage('missing http_response_header, cdata=' . $cdata, KL_WARNING);
-                $this->SendDebug(__FUNCTION__, 'missing http_response_header, cdata=' . $cdata, 0);
+                $this->LogMessage('missing http_response_header, url=' . $url, KL_WARNING);
+                $this->SendDebug(__FUNCTION__, 'missing http_response_header, cdata=' . $this->MaskSecrets($cdata), 0);
             }
         }
         $this->SendDebug(__FUNCTION__, ' => httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, '    cdata=' . $cdata, 0);
+        $this->SendDebug(__FUNCTION__, '    cdata=' . $this->MaskSecrets($cdata), 0);
 
         if ($httpcode != 200) {
             if ($httpcode == 401) {
@@ -1150,8 +1174,8 @@ class VolvoIO extends IPSModule
         ];
 
         $this->SendDebug(__FUNCTION__, 'http-POST, url=' . $url, 0);
-        $this->SendDebug(__FUNCTION__, '... headerfields=' . print_r($headerfields, true), 0);
-        $this->SendDebug(__FUNCTION__, '... postfields=' . print_r($postfields, true), 0);
+        $this->SendDebug(__FUNCTION__, '... headerfields=' . $this->MaskSecrets($headerfields, [], ['DPoP']), 0);
+        $this->SendDebug(__FUNCTION__, '... postfields=' . $this->MaskSecrets($postfields, [$refresh_token]), 0);
 
         $time_start = microtime(true);
 
@@ -1168,7 +1192,6 @@ class VolvoIO extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, ' => response=' . $response, 0);
 
         $statuscode = 0;
         $err = '';
@@ -1181,8 +1204,8 @@ class VolvoIO extends IPSModule
             $header_size = $curl_info['header_size'];
             $head = substr($response, 0, $header_size);
             $body = substr($response, $header_size);
-            $this->SendDebug(__FUNCTION__, ' => head=' . $head, 0);
-            $this->SendDebug(__FUNCTION__, ' => body=' . $body, 0);
+            $this->SendDebug(__FUNCTION__, ' => head=' . $this->MaskSecrets($head), 0);
+            $this->SendDebug(__FUNCTION__, ' => body=' . $this->MaskSecrets($body), 0);
             if ($httpcode == 401) {
                 $statuscode = self::$IS_UNAUTHORIZED;
                 $err = 'got http-code ' . $httpcode . ' (unauthorized)';
@@ -1478,11 +1501,11 @@ class VolvoIO extends IPSModule
         }
 
         $this->SendDebug(__FUNCTION__, 'http-' . $mode . ', url=' . $url, 0);
-        $this->SendDebug(__FUNCTION__, '... headerfields=' . print_r($headerfields, true), 0);
+        $this->SendDebug(__FUNCTION__, '... headerfields=' . $this->MaskSecrets($headerfields, [$access_token], ['DPoP']), 0);
         switch ($mode) {
             case 'POST':
             case 'PUT':
-                $this->SendDebug(__FUNCTION__, '... postfields=' . print_r($postfields, true), 0);
+                $this->SendDebug(__FUNCTION__, '... postfields=' . $this->MaskSecrets($postfields), 0);
                 break;
             default:
                 break;
@@ -1508,7 +1531,6 @@ class VolvoIO extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
-        $this->SendDebug(__FUNCTION__, ' => response=' . $response, 0);
 
         $statuscode = 0;
         $err = '';
@@ -1519,8 +1541,8 @@ class VolvoIO extends IPSModule
             $header_size = $curl_info['header_size'];
             $head = substr($response, 0, $header_size);
             $body = substr($response, $header_size);
-            $this->SendDebug(__FUNCTION__, ' => head=' . $head, 0);
-            $this->SendDebug(__FUNCTION__, ' => body=' . $body, 0);
+            $this->SendDebug(__FUNCTION__, ' => head=' . $this->MaskSecrets($head), 0);
+            $this->SendDebug(__FUNCTION__, ' => body=' . $this->MaskSecrets($body), 0);
             if ($httpcode == 401) {
                 $statuscode = self::$IS_UNAUTHORIZED;
                 $err = 'got http-code ' . $httpcode . ' (unauthorized)';

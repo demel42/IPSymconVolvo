@@ -35,12 +35,12 @@ class VolvoVehicle extends IPSModule
 
         $this->RegisterPropertyInteger('update_interval', 60);
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
 
         $this->SetBuffer('VehicleData', json_encode([]));
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('UpdateStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateStatus", "");');
 
@@ -79,10 +79,24 @@ class VolvoVehicle extends IPSModule
             if (IPS_VariableProfileExists('Volvo.ConnectionState')) {
                 IPS_DeleteVariableProfile('Volvo.ConnectionState');
             }
-            $this->InstallVarProfiles(false);
+            if ($this->UsePresentation() == false) {
+                $this->InstallVarProfiles(false);
+            }
         }
 
         return '';
+    }
+
+    public function Migrate($JSONData)
+    {
+        parent::Migrate($JSONData);
+
+        $data = $this->MigrateDecode($JSONData);
+        if ($data == false) {
+            return '';
+        }
+        $changed = $this->MigratePresentationProperty($data);
+        return $changed ? $this->MigrateEncode($data) : '';
     }
 
     public function MessageSink($timestamp, $senderID, $message, $data)
@@ -97,6 +111,11 @@ class VolvoVehicle extends IPSModule
     public function ApplyChanges()
     {
         parent::ApplyChanges();
+
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
 
         $this->MaintainReferences();
 
@@ -123,80 +142,80 @@ class VolvoVehicle extends IPSModule
         $has_electric = in_array($drive_type, [self::$VOLVO_DRIVE_TYPE_ELECTRIC, self::$VOLVO_DRIVE_TYPE_HYBRID]);
 
         $vpos = 1;
-        $this->MaintainVariable('Mileage', $this->Translate('Mileage'), VARIABLETYPE_INTEGER, 'Volvo.Mileage', $vpos++, true);
+        $this->CommonMaintainVariable('Mileage', $this->Translate('Mileage'), VARIABLETYPE_INTEGER, 'Volvo.Mileage', $vpos++, true);
         if ($has_fuel) {
-            $this->MaintainVariable('FuelAmount', $this->Translate('Fuel amount'), VARIABLETYPE_FLOAT, 'Volvo.FuelAmount', $vpos++, true);
-            $this->MaintainVariable('RemainingFuelRange', $this->Translate('Remaining fuel range'), VARIABLETYPE_FLOAT, 'Volvo.Range', $vpos++, true);
+            $this->CommonMaintainVariable('FuelAmount', $this->Translate('Fuel amount'), VARIABLETYPE_FLOAT, 'Volvo.FuelAmount', $vpos++, true);
+            $this->CommonMaintainVariable('RemainingFuelRange', $this->Translate('Remaining fuel range'), VARIABLETYPE_FLOAT, 'Volvo.Range', $vpos++, true);
         }
 
         if ($has_electric) {
-            $this->MaintainVariable('RemainingElectricRange', $this->Translate('Remaining electric range'), VARIABLETYPE_FLOAT, 'Volvo.Range', $vpos++, true);
+            $this->CommonMaintainVariable('RemainingElectricRange', $this->Translate('Remaining electric range'), VARIABLETYPE_FLOAT, 'Volvo.Range', $vpos++, true);
         }
 
         $vpos = 10;
-        $this->MaintainVariable('EngineState', $this->Translate('Engine'), VARIABLETYPE_INTEGER, 'Volvo.EngineState', $vpos++, true);
+        $this->CommonMaintainVariable('EngineState', $this->Translate('Engine'), VARIABLETYPE_INTEGER, 'Volvo.EngineState', $vpos++, true);
 
         $vpos = 20;
         if ($has_electric) {
-            $this->MaintainVariable('BatteryCapacity', $this->Translate('Battery capacity'), VARIABLETYPE_FLOAT, 'Volvo.BatteryCapacity', $vpos++, true);
-            $this->MaintainVariable('BatteryChargeLevel', $this->Translate('Battery charge level'), VARIABLETYPE_FLOAT, 'Volvo.BatteryChargeLevel', $vpos++, true);
-            $this->MaintainVariable('ConnectionState', $this->Translate('Connection state'), VARIABLETYPE_INTEGER, 'Volvo.ConnectionState', $vpos++, true);
-            $this->MaintainVariable('ChargingState', $this->Translate('Charging state'), VARIABLETYPE_INTEGER, 'Volvo.ChargingState', $vpos++, true);
-            $this->MaintainVariable('EstimatedChargingTime', $this->Translate('Estimated charging time'), VARIABLETYPE_INTEGER, 'Volvo.Minutes', $vpos++, true);
+            $this->CommonMaintainVariable('BatteryCapacity', $this->Translate('Battery capacity'), VARIABLETYPE_FLOAT, 'Volvo.BatteryCapacity', $vpos++, true);
+            $this->CommonMaintainVariable('BatteryChargeLevel', $this->Translate('Battery charge level'), VARIABLETYPE_FLOAT, 'Volvo.BatteryChargeLevel', $vpos++, true);
+            $this->CommonMaintainVariable('ConnectionState', $this->Translate('Connection state'), VARIABLETYPE_INTEGER, 'Volvo.ConnectionState', $vpos++, true);
+            $this->CommonMaintainVariable('ChargingState', $this->Translate('Charging state'), VARIABLETYPE_INTEGER, 'Volvo.ChargingState', $vpos++, true);
+            $this->CommonMaintainVariable('EstimatedChargingTime', $this->Translate('Estimated charging time'), VARIABLETYPE_INTEGER, 'Volvo.Minutes', $vpos++, true);
         }
 
         $vpos = 30;
-        $this->MaintainVariable('CentralLockState', $this->Translate('Central lock'), VARIABLETYPE_INTEGER, 'Volvo.CentralLockState', $vpos++, true);
-        $this->MaintainVariable('FrontLeftDoorState', $this->Translate('Door front left'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('FrontRightDoorState', $this->Translate('Door front right'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('RearLeftDoorState', $this->Translate('Door rear left'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('RearRightDoorState', $this->Translate('Door rear right'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('HoodState', $this->Translate('Hood'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('TailgateState', $this->Translate('Tailgate'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
-        $this->MaintainVariable('TankLidState', $this->Translate('Tanklid'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('CentralLockState', $this->Translate('Central lock'), VARIABLETYPE_INTEGER, 'Volvo.CentralLockState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontLeftDoorState', $this->Translate('Door front left'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontRightDoorState', $this->Translate('Door front right'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('RearLeftDoorState', $this->Translate('Door rear left'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('RearRightDoorState', $this->Translate('Door rear right'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('HoodState', $this->Translate('Hood'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('TailgateState', $this->Translate('Tailgate'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
+        $this->CommonMaintainVariable('TankLidState', $this->Translate('Tanklid'), VARIABLETYPE_INTEGER, 'Volvo.DoorState', $vpos++, true);
 
         $vpos = 40;
-        $this->MaintainVariable('FrontLeftWindowState', $this->Translate('Window front left'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
-        $this->MaintainVariable('FrontRightWindowState', $this->Translate('Window front right'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
-        $this->MaintainVariable('RearLeftWindowState', $this->Translate('Window rear left'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
-        $this->MaintainVariable('RearRightWindowState', $this->Translate('Window rear right'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
-        $this->MaintainVariable('SunroofState', $this->Translate('Sunroof'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontLeftWindowState', $this->Translate('Window front left'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontRightWindowState', $this->Translate('Window front right'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
+        $this->CommonMaintainVariable('RearLeftWindowState', $this->Translate('Window rear left'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
+        $this->CommonMaintainVariable('RearRightWindowState', $this->Translate('Window rear right'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
+        $this->CommonMaintainVariable('SunroofState', $this->Translate('Sunroof'), VARIABLETYPE_INTEGER, 'Volvo.WindowState', $vpos++, true);
 
         $vpos = 50;
-        $this->MaintainVariable('FrontLeftTyreState', $this->Translate('Tyre front left'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
-        $this->MaintainVariable('FrontRightTyreState', $this->Translate('Tyre front right'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
-        $this->MaintainVariable('RearLeftTyreState', $this->Translate('Tyre rear left'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
-        $this->MaintainVariable('RearRightTyreState', $this->Translate('Tyre rear right'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontLeftTyreState', $this->Translate('Tyre front left'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
+        $this->CommonMaintainVariable('FrontRightTyreState', $this->Translate('Tyre front right'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
+        $this->CommonMaintainVariable('RearLeftTyreState', $this->Translate('Tyre rear left'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
+        $this->CommonMaintainVariable('RearRightTyreState', $this->Translate('Tyre rear right'), VARIABLETYPE_INTEGER, 'Volvo.TyreState', $vpos++, true);
 
         $vpos = 70;
-        $this->MaintainVariable('CurrentLongitude', $this->Translate('Current longitude'), VARIABLETYPE_FLOAT, 'Volvo.Location', $vpos++, true);
-        $this->MaintainVariable('CurrentLatitude', $this->Translate('Current latitude'), VARIABLETYPE_FLOAT, 'Volvo.Location', $vpos++, true);
-        $this->MaintainVariable('CurrentAltitude', $this->Translate('Current altitude'), VARIABLETYPE_INTEGER, 'Volvo.Altitude', $vpos++, true);
-        $this->MaintainVariable('CurrentDirection', $this->Translate('Current direction'), VARIABLETYPE_INTEGER, 'Volvo.Heading', $vpos++, true);
-        $this->MaintainVariable('LastPositionMessage', $this->Translate('Last position message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
+        $this->CommonMaintainVariable('CurrentLongitude', $this->Translate('Current longitude'), VARIABLETYPE_FLOAT, 'Volvo.Location', $vpos++, true);
+        $this->CommonMaintainVariable('CurrentLatitude', $this->Translate('Current latitude'), VARIABLETYPE_FLOAT, 'Volvo.Location', $vpos++, true);
+        $this->CommonMaintainVariable('CurrentAltitude', $this->Translate('Current altitude'), VARIABLETYPE_INTEGER, 'Volvo.Altitude', $vpos++, true);
+        $this->CommonMaintainVariable('CurrentDirection', $this->Translate('Current direction'), VARIABLETYPE_INTEGER, 'Volvo.Heading', $vpos++, true);
+        $this->CommonMaintainVariable('LastPositionMessage', $this->Translate('Last position message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
 
         $vpos = 90;
-        $this->MaintainVariable('Warnings', $this->Translate('Warnings'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, true);
-        $this->MaintainVariable('HasFailure', $this->Translate('Failures exists'), VARIABLETYPE_BOOLEAN, 'Volvo.Failure', $vpos++, true);
+        $this->CommonMaintainVariable('Warnings', $this->Translate('Warnings'), VARIABLETYPE_STRING, '~HTMLBox', $vpos++, true);
+        $this->CommonMaintainVariable('HasFailure', $this->Translate('Failures exists'), VARIABLETYPE_BOOLEAN, 'Volvo.Failure', $vpos++, true);
 
         if ($has_fuel) {
-            $this->MaintainVariable('AverageFuelConsumption', $this->Translate('Average fuel consumption'), VARIABLETYPE_FLOAT, 'Volvo.FuelConsumption', $vpos++, true);
-            $this->MaintainVariable('AverageFuelConsumptionAutomatic', $this->Translate('Average fuel consumption (TA)'), VARIABLETYPE_FLOAT, 'Volvo.FuelConsumption', $vpos++, true);
+            $this->CommonMaintainVariable('AverageFuelConsumption', $this->Translate('Average fuel consumption'), VARIABLETYPE_FLOAT, 'Volvo.FuelConsumption', $vpos++, true);
+            $this->CommonMaintainVariable('AverageFuelConsumptionAutomatic', $this->Translate('Average fuel consumption (TA)'), VARIABLETYPE_FLOAT, 'Volvo.FuelConsumption', $vpos++, true);
         }
         if ($has_electric) {
-            $this->MaintainVariable('AverageEnergyConsumption', $this->Translate('Average energy consumption'), VARIABLETYPE_FLOAT, 'Volvo.EnergyConsumption', $vpos++, true);
+            $this->CommonMaintainVariable('AverageEnergyConsumption', $this->Translate('Average energy consumption'), VARIABLETYPE_FLOAT, 'Volvo.EnergyConsumption', $vpos++, true);
         }
-        $this->MaintainVariable('AverageSpeed', $this->Translate('Average speed'), VARIABLETYPE_FLOAT, 'Volvo.Speed', $vpos++, true);
-        $this->MaintainVariable('TripMeterManual', $this->Translate('Trip meter'), VARIABLETYPE_FLOAT, 'Volvo.Distance', $vpos++, true);
-        $this->MaintainVariable('AverageSpeedAutomatic', $this->Translate('Average speed (TA)'), VARIABLETYPE_FLOAT, 'Volvo.Speed', $vpos++, true);
-        $this->MaintainVariable('TripMeterAutomatic', $this->Translate('Trip meter (TA)'), VARIABLETYPE_FLOAT, 'Volvo.Distance', $vpos++, true);
+        $this->CommonMaintainVariable('AverageSpeed', $this->Translate('Average speed'), VARIABLETYPE_FLOAT, 'Volvo.Speed', $vpos++, true);
+        $this->CommonMaintainVariable('TripMeterManual', $this->Translate('Trip meter'), VARIABLETYPE_FLOAT, 'Volvo.Distance', $vpos++, true);
+        $this->CommonMaintainVariable('AverageSpeedAutomatic', $this->Translate('Average speed (TA)'), VARIABLETYPE_FLOAT, 'Volvo.Speed', $vpos++, true);
+        $this->CommonMaintainVariable('TripMeterAutomatic', $this->Translate('Trip meter (TA)'), VARIABLETYPE_FLOAT, 'Volvo.Distance', $vpos++, true);
 
         $vpos = 100;
-        $this->MaintainVariable('LastCommand', $this->Translate('Last command'), VARIABLETYPE_STRING, '', $vpos++, true);
-        $this->MaintainVariable('LockDoors', $this->Translate('Lock doors'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
-        $this->MaintainVariable('UnlockDoors', $this->Translate('Unlock doors'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
-        $this->MaintainVariable('StartClimatization', $this->Translate('Start climatization'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
-        $this->MaintainVariable('StopClimatization', $this->Translate('Stop climatization'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
+        $this->CommonMaintainVariable('LastCommand', $this->Translate('Last command'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('LockDoors', $this->Translate('Lock doors'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
+        $this->CommonMaintainVariable('UnlockDoors', $this->Translate('Unlock doors'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
+        $this->CommonMaintainVariable('StartClimatization', $this->Translate('Start climatization'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
+        $this->CommonMaintainVariable('StopClimatization', $this->Translate('Stop climatization'), VARIABLETYPE_INTEGER, 'Volvo.TriggerCommand', $vpos++, true);
 
         $module_disable = $this->ReadPropertyBoolean('module_disable');
         if ($module_disable) {
@@ -252,11 +271,9 @@ class VolvoVehicle extends IPSModule
             'caption' => 'Update interval',
         ];
 
-        $formElements[] = [
-            'type'    => 'CheckBox',
-            'name'    => 'log_no_parent',
-            'caption' => 'Generate message when the gateway is inactive',
-        ];
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
 
         return $formElements;
     }
@@ -268,7 +285,7 @@ class VolvoVehicle extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -286,6 +303,7 @@ class VolvoVehicle extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -300,7 +318,6 @@ class VolvoVehicle extends IPSModule
             ]
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -386,10 +403,10 @@ class VolvoVehicle extends IPSModule
 
         if (isset($vehicleData['commands'])) {
             $this->SendDebug(__FUNCTION__, 'commands=' . print_r($vehicleData['commands'], true), 0);
-            $this->MaintainAction('LockDoors', in_array('LOCK', $vehicleData['commands']));
-            $this->MaintainAction('UnlockDoors', in_array('UNLOCK', $vehicleData['commands']));
-            $this->MaintainAction('StartClimatization', in_array('CLIMATIZATION_START', $vehicleData['commands']));
-            $this->MaintainAction('StopClimatization', in_array('CLIMATIZATION_STOP', $vehicleData['commands']));
+            $this->AdjustAction('LockDoors', in_array('LOCK', $vehicleData['commands']));
+            $this->AdjustAction('UnlockDoors', in_array('UNLOCK', $vehicleData['commands']));
+            $this->AdjustAction('StartClimatization', in_array('CLIMATIZATION_START', $vehicleData['commands']));
+            $this->AdjustAction('StopClimatization', in_array('CLIMATIZATION_STOP', $vehicleData['commands']));
         }
 
         $odometer = $this->GetApiConnectedVehicle('odometer');
