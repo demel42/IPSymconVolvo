@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class VolvoConfig extends IPSModule
+class VolvoConfig extends IPSModuleStrict
 {
     use Volvo\StubsCommonLib;
     use VolvoLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,18 +22,21 @@ class VolvoConfig extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
         $this->RegisterAttributeString('DataCache', json_encode([]));
-
-        $this->ConnectParent('{E730BFFA-6E1F-F615-D1B3-4D43A13B7285}');
     }
 
-    public function ApplyChanges()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{E730BFFA-6E1F-F615-D1B3-4D43A13B7285}"]}';
+    }
+
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -60,7 +63,7 @@ class VolvoConfig extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
-    private function getConfiguratorValues()
+    private function getConfiguratorValues(): array
     {
         $entries = [];
 
@@ -87,7 +90,7 @@ class VolvoConfig extends IPSModule
                 'CallerID' => $this->InstanceID,
                 'Function' => 'GetVehicles'
             ];
-            $data = $this->SendDataToParent(json_encode($SendData));
+            $data = $this->CommonSendDataToParent($SendData);
             $jvehicles = @json_decode($data, true);
             $this->SendDebug(__FUNCTION__, 'jvehicles=' . print_r($jvehicles, true), 0);
             if ($jvehicles != false) {
@@ -100,7 +103,7 @@ class VolvoConfig extends IPSModule
                         'vin'      => $vin,
                         'detail'   => '',
                     ];
-                    $data = $this->SendDataToParent(json_encode($SendData));
+                    $data = $this->CommonSendDataToParent($SendData);
                     $jvehicle = @json_decode($data, true);
                     $this->SendDebug(__FUNCTION__, 'jvehicle=' . print_r($jvehicle, true), 0);
                     $vehicles[] = $jvehicle['data'];
@@ -305,7 +308,7 @@ class VolvoConfig extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;

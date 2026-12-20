@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class VolvoIO extends IPSModule
+class VolvoIO extends IPSModuleStrict
 {
     use Volvo\StubsCommonLib;
     use VolvoLocalLib;
@@ -61,7 +61,7 @@ class VolvoIO extends IPSModule
 
     private $SemaphoreID;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -74,7 +74,7 @@ class VolvoIO extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -102,15 +102,15 @@ class VolvoIO extends IPSModule
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    public function Destroy()
+    public function Destroy(): void
     {
         if (IPS_InstanceExists($this->InstanceID) == false) {
-            $this->CleanupOAuth();
+            $this->CommonCleanupOAuth();
         }
         parent::Destroy();
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -148,7 +148,7 @@ class VolvoIO extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -204,7 +204,7 @@ class VolvoIO extends IPSModule
                 return;
             }
             if (IPS_GetKernelRunlevel() == KR_READY) {
-                $this->RegisterOAuth($this->oauthIdentifer);
+                $this->CommonRegisterOAuth($this->oauthIdentifer);
             }
             if ($this->GetRefreshToken() == '') {
                 $this->MaintainStatus(self::$IS_NOLOGIN);
@@ -213,14 +213,14 @@ class VolvoIO extends IPSModule
         }
     }
 
-    public function MessageSink($TimeStamp, $SenderID, $Message, $Data)
+    public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
     {
         parent::MessageSink($TimeStamp, $SenderID, $Message, $Data);
 
         if ($Message == IPS_KERNELMESSAGE && $Data[0] == KR_READY) {
             $connection_type = $this->ReadPropertyInteger('connection_type');
             if ($connection_type == self::$CONNECTION_OAUTH) {
-                $this->RegisterOAuth($this->oauthIdentifer);
+                $this->CommonRegisterOAuth($this->oauthIdentifer);
             }
         }
     }
@@ -432,7 +432,7 @@ class VolvoIO extends IPSModule
         return $formActions;
     }
 
-    private function base64url(string $data)
+    private function base64url(string $data): string
     {
         return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
     }
@@ -520,7 +520,7 @@ class VolvoIO extends IPSModule
     }
 
     // Verhält sich wie ein Browser: Cookies je Host und Weiterleitungen, bis eine Seite kommt oder Volvo zur App zurückleitet
-    private function AuthFetch(string $method, string $url, array $form, array &$cookies)
+    private function AuthFetch(string $method, string $url, array $form, array &$cookies): array
     {
         for ($hop = 0; $hop < 10; $hop++) {
             $url = preg_replace('#^http://#', 'https://', $url);
@@ -626,7 +626,7 @@ class VolvoIO extends IPSModule
         return $page;
     }
 
-    private function AuthFailed(string $function, int $statuscode, string $err)
+    private function AuthFailed(string $function, int $statuscode, string $err): bool
     {
         $this->SendDebug($function, $err, 0);
         $this->MaintainStatus($statuscode);
@@ -884,7 +884,7 @@ class VolvoIO extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -947,7 +947,7 @@ class VolvoIO extends IPSModule
         return $url;
     }
 
-    protected function ProcessOAuthData()
+    protected function ProcessOAuthData(): void
     {
         $oldStatus = $this->GetStatus();
 
@@ -964,7 +964,7 @@ class VolvoIO extends IPSModule
         if ($jdata == false) {
             $this->SendDebug(__FUNCTION__, 'got no token', 0);
             $this->OAuthFailed($oldStatus);
-            return false;
+            return;
         }
 
         $this->SendDebug(__FUNCTION__, 'jdata=' . $this->MaskSecrets($jdata), 0);
@@ -981,7 +981,7 @@ class VolvoIO extends IPSModule
     }
 
     // fehlgeschlagener Rückruf: eine bestehende Anmeldung bleibt erhalten
-    private function OAuthFailed(int $oldStatus)
+    private function OAuthFailed(int $oldStatus): void
     {
         if ($this->GetRefreshToken() == '') {
             $this->SetAccessToken('');
@@ -1070,7 +1070,7 @@ class VolvoIO extends IPSModule
         return $jdata;
     }
 
-    private function SetRefreshToken($refresh_token = '')
+    private function SetRefreshToken($refresh_token = ''): void
     {
         if ($refresh_token == '') {
             $this->SendDebug(__FUNCTION__, 'clear refresh_token', 0);
@@ -1094,7 +1094,7 @@ class VolvoIO extends IPSModule
         return $refresh_token;
     }
 
-    private function SetAccessToken($access_token = '', $expiration = 0)
+    private function SetAccessToken($access_token = '', $expiration = 0): void
     {
         if ($access_token == '') {
             $this->SendDebug(__FUNCTION__, 'clear access_token', 0);
@@ -1335,7 +1335,7 @@ class VolvoIO extends IPSModule
         return $access_token;
     }
 
-    private function TestAccess()
+    private function TestAccess(): void
     {
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -1394,17 +1394,26 @@ class VolvoIO extends IPSModule
     {
         $data = ['DataID' => '{76557D1D-4782-3FBA-81C8-78494D4B6908}', 'Buffer' => $buf];
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($data, true), 0);
-        $this->SendDataToChildren(json_encode($data));
+        $this->CommonSendDataToChildren($data);
     }
 
-    public function ForwardData($data)
+    public function ForwardData(string $data): string
+    {
+        return $this->DataFlowEncodeResult($this->ProcessForwardData($data));
+    }
+
+    private function ProcessForwardData(string $data): string
     {
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return false;
+            return '';
         }
 
-        $jdata = json_decode($data, true);
+        $jdata = $this->DataFlowDecode($data);
+        if ($jdata == false) {
+            $this->SendDebug(__FUNCTION__, 'invalid data => skip', 0);
+            return '';
+        }
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
 
         $callerID = $jdata['CallerID'];
@@ -1442,7 +1451,7 @@ class VolvoIO extends IPSModule
         return $ret;
     }
 
-    private function do_HttpRequest($endpoint, $params, $headerfields, $postfields, $mode)
+    private function do_HttpRequest($endpoint, $params, $headerfields, $postfields, $mode): false|string
     {
         $access_token = $this->GetApiAccessToken();
         if ($access_token == false) {
@@ -1574,7 +1583,7 @@ class VolvoIO extends IPSModule
         return $body;
     }
 
-    private function GetVehicles()
+    private function GetVehicles(): false|string
     {
         $headerfields = [
             'Accept' => 'application/json',
@@ -1584,7 +1593,7 @@ class VolvoIO extends IPSModule
         return $body;
     }
 
-    private function GetApiConnectedVehicle($vin, $detail)
+    private function GetApiConnectedVehicle($vin, $detail): false|string
     {
         $uri = 'connected-vehicle/v2/vehicles/' . $vin;
         if ($detail != '') {
@@ -1599,7 +1608,7 @@ class VolvoIO extends IPSModule
         return $body;
     }
 
-    private function PostApiConnectedVehicle($vin, $detail, $postfields)
+    private function PostApiConnectedVehicle($vin, $detail, $postfields): false|string
     {
         $uri = 'connected-vehicle/v2/vehicles/' . $vin;
         if ($detail != '') {
@@ -1615,7 +1624,7 @@ class VolvoIO extends IPSModule
         return $body;
     }
 
-    private function GetApiEnergy($vin, $detail)
+    private function GetApiEnergy($vin, $detail): false|string
     {
         $uri = 'energy/v2/vehicles/' . $vin;
         if ($detail != '') {
@@ -1631,7 +1640,7 @@ class VolvoIO extends IPSModule
         return $body;
     }
 
-    private function GetApiLocation($vin, $detail)
+    private function GetApiLocation($vin, $detail): false|string
     {
         $uri = 'location/v1/vehicles/' . $vin;
         if ($detail != '') {

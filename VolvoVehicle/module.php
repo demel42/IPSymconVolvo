@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class VolvoVehicle extends IPSModule
+class VolvoVehicle extends IPSModuleStrict
 {
     use Volvo\StubsCommonLib;
     use VolvoLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class VolvoVehicle extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -45,11 +45,14 @@ class VolvoVehicle extends IPSModule
         $this->RegisterTimer('UpdateStatus', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateStatus", "");');
 
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
-
-        $this->ConnectParent('{E730BFFA-6E1F-F615-D1B3-4D43A13B7285}');
     }
 
-    private function CheckModuleConfiguration()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{E730BFFA-6E1F-F615-D1B3-4D43A13B7285}"]}';
+    }
+
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -62,7 +65,7 @@ class VolvoVehicle extends IPSModule
         return $r;
     }
 
-    private function CheckModuleUpdate(array $oldInfo, array $newInfo)
+    private function CheckModuleUpdate(array $oldInfo, array $newInfo): array
     {
         $r = [];
 
@@ -73,7 +76,7 @@ class VolvoVehicle extends IPSModule
         return $r;
     }
 
-    private function CompleteModuleUpdate(array $oldInfo, array $newInfo)
+    private function CompleteModuleUpdate(array $oldInfo, array $newInfo): string
     {
         if ($this->version2num($oldInfo) < $this->version2num('1.3')) {
             if (IPS_VariableProfileExists('Volvo.ConnectionState')) {
@@ -87,7 +90,7 @@ class VolvoVehicle extends IPSModule
         return '';
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -99,7 +102,7 @@ class VolvoVehicle extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($timestamp, $senderID, $message, $data)
+    public function MessageSink(int $timestamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($timestamp, $senderID, $message, $data);
 
@@ -108,7 +111,7 @@ class VolvoVehicle extends IPSModule
         }
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -323,7 +326,7 @@ class VolvoVehicle extends IPSModule
         return $formActions;
     }
 
-    private function SetUpdateInterval(?int $min = null)
+    private function SetUpdateInterval(?int $min = null): void
     {
         if ($min == '') {
             $min = $this->ReadPropertyInteger('update_interval');
@@ -331,7 +334,7 @@ class VolvoVehicle extends IPSModule
         $this->MaintainTimer('UpdateStatus', $min * 60 * 1000);
     }
 
-    private function UpdateStatus()
+    private function UpdateStatus(): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -920,7 +923,7 @@ class VolvoVehicle extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -963,13 +966,13 @@ class VolvoVehicle extends IPSModule
             'vin'      => $vin,
             'detail'   => $detail,
         ];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $this->SendDebug(__FUNCTION__, 'SendData=' . json_encode($SendData) . ', data=' . $data, 0);
         $jdata = @json_decode($data, true);
         return $jdata;
     }
 
-    public function LockDoors()
+    public function LockDoors(): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -997,7 +1000,7 @@ class VolvoVehicle extends IPSModule
         return true;
     }
 
-    public function UnlockDoors()
+    public function UnlockDoors(): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -1025,7 +1028,7 @@ class VolvoVehicle extends IPSModule
         return true;
     }
 
-    public function StartClimatization()
+    public function StartClimatization(): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -1050,7 +1053,7 @@ class VolvoVehicle extends IPSModule
         return true;
     }
 
-    public function StopClimatization()
+    public function StopClimatization(): bool
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -1092,7 +1095,7 @@ class VolvoVehicle extends IPSModule
             'detail'       => $detail,
             'postfields'   => $postfields,
         ];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $this->SendDebug(__FUNCTION__, 'SendData=' . json_encode($SendData) . ', data=' . $data, 0);
         $jdata = @json_decode($data, true);
         return $jdata;
@@ -1114,7 +1117,7 @@ class VolvoVehicle extends IPSModule
             'vin'      => $vin,
             'detail'   => $detail,
         ];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $this->SendDebug(__FUNCTION__, 'SendData=' . json_encode($SendData) . ', data=' . $data, 0);
         $jdata = @json_decode($data, true);
         return $jdata;
@@ -1136,7 +1139,7 @@ class VolvoVehicle extends IPSModule
             'vin'      => $vin,
             'detail'   => $detail,
         ];
-        $data = $this->SendDataToParent(json_encode($SendData));
+        $data = $this->CommonSendDataToParent($SendData);
         $this->SendDebug(__FUNCTION__, 'SendData=' . json_encode($SendData) . ', data=' . $data, 0);
         $jdata = @json_decode($data, true);
         return $jdata;

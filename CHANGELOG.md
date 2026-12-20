@@ -1,5 +1,16 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 13:33
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+    - OAuth werden direkt bei Symcon registriert; die bisherigen Einträge in der OAuth-Control werden automatisch entfernt
+    - die übergeordnete Instanz wird beim Anlegen über die Konsole vorgeschlagen
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+    - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+
 - 1.6 @ 18.12.2026 12:04
   - Neu: VolvoVehicle: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Neu: VolvoIO: Geheimnisse (Tokens, Passwörter, Codes) werden im Debug ausgeblendet; bei Bedarf zeitweise einblendbar (Panel „Protokollierung und Debug“)

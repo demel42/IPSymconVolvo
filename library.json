@@ -4,9 +4,9 @@
 	"author": "Ch. Damsky",
 	"url": "https://github.com/demel42/IPSymconVolvo.git",
 	"compatibility": {
-		"version": "8.0"
+		"version": "8.2"
 	},
-	"version": "1.6",
-	"build": 51,
-	"date": 1797591859
+	"version": "2.0",
+	"build": 52,
+	"date": 1797769991
 }
