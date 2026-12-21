@@ -63,16 +63,16 @@ Entsperrt die Türen
 |                         |         |              | |
 | - nur bei _Developer_ - |         |              | |
 | Benutzername            | string  |              | Volvo-Konto: Benutzerkennung |
-| Passwort                | string  |              | Volvo-Konto: Passwort |
-| VCC API Key             | string  |              | Schlüssel der Volvo-API Application |
+| Passwort                | string  |              | Volvo-Konto: Passwort; verdeckt, mit _einblenden_ lesbar |
+| VCC API Key             | string  |              | Schlüssel der Volvo-API Application; verdeckt, mit _einblenden_ lesbar |
 | Region der Volvo ID     | string  | local        | _Europa und übrige Länder_ (`local`) oder _Amerika_ (`federated`); wird bei der Anmeldung abgefragt |
 |                         |         |              | |
 | - Protokollierung und Debug - | |              | |
 | Daten der API-Aufrufe sammeln | boolean | true   | Statistik der API-Aufrufe (Anzeige/Löschen direkt darunter) |
 
-Geheimnisse (Tokens, Passwörter, Codes) werden im Debug ausgeblendet; im Panel _Protokollierung und Debug_ lassen sie sich für eine begrenzte Zeit einblenden.
+Geheimnisse (Tokens, Passwörter, Codes) werden im Debug ausgeblendet; im Panel _Protokollierung und Debug_ lassen sie sich für eine begrenzte Zeit einblenden. Dort stehen auch die Schaltflächen „Modul-Informationen“ und „Ressourcenverbrauch“ (IO und Fahrzeug).
 
-**Hinweis: die Anmeldung via IP-Symcon funktioniert zur Zeit noch nicht!**
+**Hinweis: die Anmeldung via Symcon Connect funktioniert zur Zeit noch nicht!**
 
 #### Aktionen
 
@@ -81,11 +81,11 @@ Geheimnisse (Tokens, Passwörter, Codes) werden im Debug ausgeblendet; im Panel 
 | Anmeldung mit Code durchführen | _[1]_ |
 | Bei Volvo anmelden | _[2]_ |
 | Zugang prüfen | Prüft, ob die Angaben korrekt sind |
-| Experten-Bereich | Token löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich | Token löschen |
 
 _[1]_: die Methode gilt für die Anmeldung bei dem [Volvo-Entwicklerkonto](https://developer.volvocars.com) mit dem *VCC API key* der eigenen *API application*. Hier wir nach Anforderung ein OTP (ein Code) an die im Konto hinterlegten Mailadresse geschickt, mitbdem die Anmeldung bestätigt wird.
 Die Anmeldung läuft seit dem 26.10.2026 über den öffentlichen Client der Volvo Cars App (Authorization Code mit PKCE, Tokens per DPoP an einen eigenen Schlüssel gebunden). Dafür wird die PHP-Erweiterung *openssl* benötigt. Nach dem Update ist einmalig eine neue Anmeldung nötig. Die Lebensdauer des Refresh-Tokens ist nicht dokumentiert; läuft die Anmeldung ab, geht die Instanz auf *nicht angemeldet* und die Anmeldung mit Code muss wiederholt werden.
-_[2]_: die Methode ist für die Anmeldung via IP-Symcon
+_[2]_: die Methode ist für die Anmeldung via Symcon Connect
 
 ### b. VolvoConfig
 
@@ -125,7 +125,7 @@ Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden 
 | Bezeichnung                | Beschreibung |
 | :------------------------- | :----------- |
 | Aktualisere Status         | Daten abrufen |
-| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich           | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen |
 
 ### Variablenprofile
 

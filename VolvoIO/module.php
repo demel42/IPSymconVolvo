@@ -139,7 +139,7 @@ class VolvoIO extends IPSModuleStrict
                 break;
             case self::$CONNECTION_OAUTH:
                 $this->SendDebug(__FUNCTION__, '"connection_type" ' . $connection_type . '(OAUTH) is not currently operational', 0);
-                $r[] = $this->Translate('Connection type \'via IP-Symcon Connect\' is currently not operational');
+                $r[] = $this->Translate('Connection type \'via Symcon Connect\' is currently not operational');
                 break;
             default:
                 break;
@@ -258,7 +258,7 @@ class VolvoIO extends IPSModuleStrict
                     'value'   => self::$CONNECTION_UNDEFINED
                 ],
                 [
-                    'caption' => 'via IP-Symcon Connect (not operational)',
+                    'caption' => 'via Symcon Connect (not operational)',
                     'value'   => self::$CONNECTION_OAUTH
                 ],
                 [
@@ -272,22 +272,14 @@ class VolvoIO extends IPSModuleStrict
             $formElements[] = [
                 'type'  => 'ExpansionPanel',
                 'items' => [
-                    [
-                        'name'    => 'vcc_api_key',
-                        'type'    => 'ValidationTextBox',
-                        'width'   => '400px',
-                        'caption' => 'VCC api key'
-                    ],
+                    $this->GetSecretFormItem('vcc_api_key', 'VCC api key', ['width' => '400px']),
                     [
                         'name'    => 'username',
                         'type'    => 'ValidationTextBox',
+                        'width'   => '400px',
                         'caption' => 'Username'
                     ],
-                    [
-                        'name'    => 'password',
-                        'type'    => 'PasswordTextBox',
-                        'caption' => 'Password'
-                    ],
+                    $this->GetSecretFormItem('password', 'Password', ['width' => '400px']),
                     [
                         'type'    => 'Select',
                         'name'    => 'volvoid_region',
@@ -322,7 +314,7 @@ class VolvoIO extends IPSModuleStrict
                     ],
                     [
                         'type'    => 'Label',
-                        'caption' => 'If the connection to IP-Symcon was successfull you get the message: "Volvo successfully connected!". Close the browser window.'
+                        'caption' => 'If the connection to Symcon was successfull you get the message: "Volvo successfully connected!". Close the browser window.'
                     ],
                     [
                         'type'    => 'Label',
@@ -417,8 +409,6 @@ class VolvoIO extends IPSModuleStrict
                 'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ClearToken", "");',
             ],
         ];
-
-        $items[] = $this->GetInformationFormItem();
 
         $formActions[] = [
             'type'     => 'ExpansionPanel',

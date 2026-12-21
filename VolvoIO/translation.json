@@ -8,7 +8,7 @@
 			"Username of the Volvo account must be specified": "Benutzername des Volvo-Kontos muss angegeben sein",
 			"Password of the Volvo account must be specified": "Passwort des Volvo-Kontos muss angegeben sein",
 			"'VCC api key' of the Volvo-API application must be specified": "'VCC API Key' der Volvo-API-Applikation muss angegeben sein",
-			"Connection type 'via IP-Symcon Connect' is currently not operational": "Verbindungstyp 'über IP-Symcon Connect' ist derzeit nicht funktionsfähig",
+			"Connection type 'via Symcon Connect' is currently not operational": "Verbindungstyp 'über Symcon Connect' ist derzeit nicht funktionsfähig",
 
 			"__elements__": "",
 			"Disable instance": "Instanz deaktivieren",
@@ -16,7 +16,7 @@
 			"Connection type": "Verbindungstyp",
 			"__options__": "connection_type",
 			"Please select a connection type": "Bitte einen Verbindungstyp auswählen",
-			"via IP-Symcon Connect (not operational)": "über IP-Symcon Connect (nicht funktionsfähig)",
+			"via Symcon Connect (not operational)": "über Symcon Connect (nicht funktionsfähig)",
 			"with Volvo developer key": "mit Volvo Entwickler-Schlüssel",
 
 			"Account data": "Zugangsdaten",
@@ -32,8 +32,8 @@
 				"Drücken Sie \"bei Volvo anmelden\" im Aktionsteil dieses Konfigurationsformulars.",
 			"At the webpage from Volvo log in with your Volvo-ID and password.":
 				"Auf der Webseite von Volvo melden Sie sich mit Ihrer Volvo-ID und Ihrem Passwort an.",
-			"If the connection to IP-Symcon was successfull you get the message: \"Volvo successfully connected!\". Close the browser window.":
-				"Wenn die Verbindung zu IP-Symcon erfolgreich war, erhalten Sie die Meldung: \"Volvo erfolgreich verbunden!\". Schließen Sie das Browserfenster.",
+			"If the connection to Symcon was successfull you get the message: \"Volvo successfully connected!\". Close the browser window.":
+				"Wenn die Verbindung zu Symcon erfolgreich war, erhalten Sie die Meldung: \"Volvo erfolgreich verbunden!\". Schließen Sie das Browserfenster.",
 			"Return to this configuration form.":
 				"Kehren Sie zu diesem Konfigurationsformular zurück.",
 
