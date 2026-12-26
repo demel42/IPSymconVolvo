@@ -1,5 +1,18 @@
 # Versions-Historie
 
+- 2.1.1 @ 26.12.2026 15:52
+  - Fix: Abbruch im IO („Return value must be of type string“), wenn eine Abfrage der Cloud scheiterte
+  - Änderung: Konfigurator: Schaltflächen _Modul-Informationen_ und _Ressourcenverbrauch_ im neuen Panel „Protokollierung und Debug“ statt im Experten-Bereich; Liste 5 bis 20 Zeilen hoch
+  - Fix: Konfigurator: Formular ließ sich nicht öffnen, wenn eine Fahrzeug-Instanz nicht (mehr) zum Konto gehört; dort bei unbekannter Antriebsart ohne den Wert 0
+  - Fix: Anzahl der gefundenen Fahrzeuge wurde nicht übersetzt
+  - Fix: Übersetzungen: Fensterstatus „Lüftung“ mit eigenem Begriff (vorher wirkte bei Türen und Fenstern nur einer der beiden Werte), „ok“ bei Warnungen und Service einheitlich (vorher doppelte Einträge mit verschiedenen Werten), unbenutzte Einträge entfernt
+  - interne Änderungen
+    - `curl_close()` entfernt (ohne Wirkung seit PHP 8.0)
+    - Antwort-Header über `http_get_last_response_headers()` mit Weiche über die PHP-Version
+    - Übersetzungsdateien: eindeutige Gliederungs-Marker (gültiges JSON)
+  - update submodule CommonStubs
+    - Zuordnung des WebHooks prüfbar, Listen im Formular (Referenzen, Ressourcenverbrauch) 5 bis 20 Zeilen hoch
+
 - 2.1 @ 21.12.2026 11:52
   - Änderung: Konfigurationsformular
     - VCC API Key und Passwort verdeckt, mit Schaltfläche _einblenden_/_ausblenden_ lesbar

@@ -3,10 +3,10 @@
 		"de": {
 			"Volvo vehicle": "Volvo Fahrzeug",
 
-			"__function__": "CheckModuleConfiguration",
+			"__function: CheckModuleConfiguration__": "",
 			"A registered VIN is required": "Eine registrierte Fahrgestellnummer ist erforderlich",
 
-			"__function__": "CheckModuleUpdate",
+			"__function: CheckModuleUpdate__": "",
 			"Adjust variableprofile 'Volvo.ConnectionState'": "Variablenprofil 'Volvo.ConnectionState' anpassen",
 
 			"__properties__": "",
@@ -63,11 +63,11 @@
 			"Trip meter": "Tageskilometerzähler",
 			"Trip meter (TA)": "Tageskilometerzähler (TA)",
 
-			"__map__": "diagnostics",
+			"__map: diagnostics__": "",
 			"Service": "Service",
 			"Washer fluid level": "Wischwasserstand",
 
-			"__map__": "warnings",
+			"__map: warnings__": "",
 			"Brake light left": "Bremslicht links",
 			"Brake light center": "Bremslicht mitte",
 			"Brake light right": "Bremslicht rechts",
@@ -92,11 +92,11 @@
 			"Hazard lights": "Warnblinker",
 			"Reverse lights": "Rückfahrscheinwerfer",
 
-			"__map__": "engine",
+			"__map: engine__": "",
 			"Oil level": "Ölstand",
 			"Engine coolant level": "Kühlmittelstand",
 
-			"__map__": "breaks",
+			"__map: breaks__": "",
 			"Brake fluid level": "Bremsflüssigkeitstand",
 
 			"Warnings": "Warnungen",
@@ -104,16 +104,16 @@
 			"Timestamp": "Zeitstempel",
 			"No warnings": "Keine Warnungen",
 
-			"__map__": "warning",
+			"__map: warning__": "",
 			"NO_WARNING": "ok",
 			"FAILURE": "Fehler",
 			"SERVICE_REQUIRED": "Service erforderlich",
 			"TOO_LOW": "zu niedrig",
 			"TOO_HIGH": "zu hoch",
 
-			"__map__": "service",
+			"__map: service__": "",
 			"UNSPECIFIED": "nicht angegeben",
-			"NO_WARNING": "keine Warnung",
+			"NO_WARNING": "ok",
 			"UNKNOWN_WARNING": "unbekannte Warnung",
 			"REGULAR_MAINTENANCE_ALMOST_TIME_FOR_SERVICE": "reguläre Wartung demnächst erforderlich",
 			"ENGINE_HOURS_ALMOST_TIME_FOR_SERVICE": "Wartung (Motor-Betriebsstunden) demnächst erforderlich",
@@ -125,7 +125,7 @@
 			"ENGINE_HOURS_OVERDUE_FOR_SERVICE": "Wartung (Motor-Betriebsstunden) überfällig",
 			"DISTANCE_DRIVEN_OVERDUE_FOR_SERVICE": "Wartung (Strecke) überfällig",
 
-			"__map__": "invokeStatus",
+			"__map: invokeStatus__": "",
 			"CAR_ERROR": "Fehler im Fahrzeug",
 			"COMPLETED": "ausgeführt",
 			"CONNECTION_FAILURE": "Verbindungsfehler",
@@ -156,16 +156,16 @@
 			"__end__": ""
 		},
 		"en": {
-			"__map__": "warning",
+			"__map: warning 2__": "",
 			"NO_WARNING": "ok",
 			"FAILURE": "Failure",
 			"SERVICE_REQUIRED": "Service required",
 			"TOO_LOW": "too low",
 			"TOO_HIGH": "too high",
 
-			"__map__": "service",
+			"__map: service 2__": "",
 			"UNSPECIFIED": "Unspecified",
-			"NO_WARNING": "No warning",
+			"NO_WARNING": "ok",
 			"UNKNOWN_WARNING": "Unknown warning",
 			"REGULAR_MAINTENANCE_ALMOST_TIME_FOR_SERVICE": "Regular maintenance required soon",
 			"ENGINE_HOURS_ALMOST_TIME_FOR_SERVICE": "Maintenance (engine operating hours) required soon",
@@ -177,7 +177,7 @@
 			"ENGINE_HOURS_OVERDUE_FOR_SERVICE": "Maintenance (engine operating hours) overdue",
 			"DISTANCE_DRIVEN_OVERDUE_FOR_SERVICE": "Maintenance (distance) overdue",
 
-			"__map__": "invokeStatus",
+			"__map: invokeStatus 2__": "",
 			"CAR_ERROR": "car error",
 			"COMPLETED": "ausgeführt",
 			"CONNECTION_FAILURE": "connection failure",
@@ -192,7 +192,7 @@
 			"UNLOCK_TIME_FRAME_PASSED": "unlock time frame passed",
 			"VEHICLE_IN_SLEEP": "vehicle in sleep",
 			"WAITING": "waiting",
-			"__end__": ""
+			"__end 2__": ""
 		}
 	}
 }

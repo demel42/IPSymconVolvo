@@ -95,7 +95,7 @@ keine Einstellungen
 
 | Bezeichnung      | Beschreibung |
 | :--------------- | :----------- |
-| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### c. VolvoVehicle
 

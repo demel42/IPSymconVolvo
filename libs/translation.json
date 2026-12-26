@@ -1,26 +1,26 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile__": "Volvo.Failure",
+			"__variableprofile: Volvo.Failure__": "",
 			"No": "Nein",
 			"Yes": "Ja",
 
-			"__variableprofile__": "Volvo.TriggerCommand",
+			"__variableprofile: Volvo.TriggerCommand__": "",
 			"Execute": "ausführen",
 			"Pending": "ausstehend",
 
-			"__variableprofile__": "Volvo.EngineStatus",
+			"__variableprofile: Volvo.EngineStatus__": "",
 			"unknown": "unbekannt",
 			"stopped": "gestoppt",
 			"running": "in Betrieb",
 
-			"__variableprofile__": "Volvo.ConnectionStatus",
+			"__variableprofile: Volvo.ConnectionStatus__": "",
 			"unspecified": "unbekannt",
 			"connected": "angeschlossen",
 			"disconnected": "nicht verbunden",
 			"fault": "Fehler",
 
-			"__variableprofile__": "Volvo.ChargingSystem",
+			"__variableprofile: Volvo.ChargingSystem__": "",
 			"unspecified": "unbekannt",
 			"idle": "inaktiv",
 			"scheduled": "geplant",
@@ -28,31 +28,31 @@
 			"done": "beendet",
 			"error": "Fehler",
 
-			"__variableprofile__": "Volvo.CentrallockState",
+			"__variableprofile: Volvo.CentrallockState__": "",
 			"unknown": "unbekannt",
 			"unlocked": "entriegelt",
 			"locked": "verriegelt",
 
-			"__variableprofile__": "Volvo.DoorState",
+			"__variableprofile: Volvo.DoorState__": "",
 			"unknown": "unbekannt",
 			"open": "offen",
 			"closed": "geschlossen",
 			"ajar": "angelehnt",
 
-			"__variableprofile__": "Volvo.WindowState",
+			"__variableprofile: Volvo.WindowState__": "",
 			"unknown": "unbekannt",
 			"open": "offen",
 			"closed": "geschlossen",
-			"ajar": "Lüftung",
+			"vent position": "Lüftung",
 
-			"__variableprofile__": "Volvo.TyresState",
+			"__variableprofile: Volvo.TyresState__": "",
 			"unknown": "unbekannt",
 			"ok": "in Ordnung",
 			"very low pressure": "sehr niedriger Druck",
 			"low pressure": "niedriger Druck",
 			"high pressure": "hoher Druck",
 
-			"__options__": "driveType",
+			"__options: driveType__": "",
 			"electric": "Elektrisch",
 			"hybrid": "Hybrid",
 			"combustion": "Verbrenner",

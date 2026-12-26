@@ -197,7 +197,7 @@ class VolvoConfig extends IPSModuleStrict
 
             $vehicleName = IPS_GetName($instID);
             $vin = IPS_GetProperty($instID, 'vin');
-            $driveType = IPS_GetProperty($instID, 'model');
+            $driveType = IPS_GetProperty($instID, 'drive_type');
 
             $entry = [
                 'instanceID'  => $instID,
@@ -228,7 +228,7 @@ class VolvoConfig extends IPSModuleStrict
             'name'     => 'vehicles',
             'caption'  => 'Vehicles',
             'type'     => 'Configurator',
-            'rowCount' => count($entries),
+            'rowCount' => $this->FormRowCount($entries),
             'add'      => false,
             'delete'   => false,
             'columns'  => [
@@ -263,6 +263,8 @@ class VolvoConfig extends IPSModuleStrict
         ];
         $formElements[] = $this->GetRefreshDataCacheFormAction();
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
+
         return $formElements;
     }
 
@@ -278,15 +280,6 @@ class VolvoConfig extends IPSModuleStrict
 
             return $formActions;
         }
-
-        $formActions[] = [
-            'type'     => 'ExpansionPanel',
-            'caption'  => 'Expert area',
-            'expanded' => false,
-            'items'    => [
-                $this->GetInformationFormItem(),
-            ],
-        ];
 
         $formActions[] = $this->GetReferencesFormAction();
 

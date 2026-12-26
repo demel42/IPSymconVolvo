@@ -554,9 +554,6 @@ class VolvoIO extends IPSModuleStrict
             $cerror = $cerrno ? curl_error($ch) : '';
             $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $curl_info = curl_getinfo($ch);
-            if (IPS_GetKernelVersion() < 8.5) {
-                curl_close($ch);
-            }
 
             $duration = round(microtime(true) - $time_start, 2);
             $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
@@ -788,9 +785,6 @@ class VolvoIO extends IPSModuleStrict
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curl_info = curl_getinfo($ch);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
@@ -1008,10 +1002,12 @@ class VolvoIO extends IPSModuleStrict
             $this->LogMessage('file_get_contents() failed: url=' . $url, KL_WARNING);
             $this->SendDebug(__FUNCTION__, 'file_get_contents() failed: url=' . $url, 0);
         } else {
-            if (IPS_GetKernelVersion() >= 8.5) {
-                $http_response_header = http_get_last_response_headers();
+            if (PHP_VERSION_ID >= 80400) {
+                $headers = (array) http_get_last_response_headers();
+            } else {
+                $headers = $http_response_header ?? [];
             }
-            if (isset($http_response_header[0]) && preg_match('/HTTP\/[0-9\.]+\s+([0-9]*)/', $http_response_header[0], $r)) {
+            if (isset($headers[0]) && preg_match('/HTTP\/[0-9\.]+\s+([0-9]*)/', $headers[0], $r)) {
                 $httpcode = $r[1];
             } else {
                 $this->LogMessage('missing http_response_header, url=' . $url, KL_WARNING);
@@ -1176,9 +1172,6 @@ class VolvoIO extends IPSModuleStrict
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curl_info = curl_getinfo($ch);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);
@@ -1358,7 +1351,7 @@ class VolvoIO extends IPSModuleStrict
                     $txt .= $this->Translate('one registered vehicle found');
                     break;
                 default:
-                    $txt .= $n_vehicles . ' ' . $this->Translate('registered vehicle found');
+                    $txt .= $n_vehicles . ' ' . $this->Translate('registered vehicles found');
                     break;
             }
         }
@@ -1438,7 +1431,7 @@ class VolvoIO extends IPSModuleStrict
         }
 
         $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
-        return $ret;
+        return is_string($ret) ? $ret : '';
     }
 
     private function do_HttpRequest($endpoint, $params, $headerfields, $postfields, $mode): false|string
@@ -1524,9 +1517,6 @@ class VolvoIO extends IPSModuleStrict
         $cerror = $cerrno ? curl_error($ch) : '';
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $curl_info = curl_getinfo($ch);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's', 0);

@@ -3,7 +3,7 @@
 		"de": { 
 			"Volvo": "Volvo",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Connection type must be set": "Verbindungstyp muss gesetzt sein",
 			"Username of the Volvo account must be specified": "Benutzername des Volvo-Kontos muss angegeben sein",
 			"Password of the Volvo account must be specified": "Passwort des Volvo-Kontos muss angegeben sein",
@@ -14,7 +14,7 @@
 			"Disable instance": "Instanz deaktivieren",
 
 			"Connection type": "Verbindungstyp",
-			"__options__": "connection_type",
+			"__options: connection_type__": "",
 			"Please select a connection type": "Bitte einen Verbindungstyp auswählen",
 			"via Symcon Connect (not operational)": "über Symcon Connect (nicht funktionsfähig)",
 			"with Volvo developer key": "mit Volvo Entwickler-Schlüssel",
@@ -48,8 +48,7 @@
 			"Test access": "Zugang prüfen",
 			"Clear token": "Token löschen",
 
-			"__function__": "PerformLogin",
-			"Observe dokumentation": "Dokumentation beachten",
+			"__function: PerformLogin__": "",
 			"Step 1": "Schritt 1",
 			"Request code": "Code anfordern",
 			"Step 2": "Schritt 2",
@@ -57,10 +56,9 @@
 			"Complete login": "Anmeldung abschliessen",
 			"Login succeeded": "Anmeldung erfolgreich",
 			"Login failed: {$msg}": "Anmeldung fehlgeschlagen: {$msg}",
-			"Sent OTP to {$target}": "OTP gesendet an {$target}",
 			"Sent OTP": "OTP gesendet",
 
-			"__function__": "TestAccess",
+			"__function: TestAccess__": "",
 			"invalid account-data": "Ungültige Zugangsdaten",
 			"valid account-data": "Gültige Zugangsdaten",
 			"no registered vehicle found": "kein registriertes Fahrzeug gefunden",

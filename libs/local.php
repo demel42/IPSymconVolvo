@@ -249,7 +249,7 @@ trait VolvoLocalLib
                         ['Wert' => self::$VOLVO_WINDOW_STATE_UNKNOWN, 'Name' => $this->Translate('unknown'), 'Farbe' => -1],
                         ['Wert' => self::$VOLVO_WINDOW_STATE_OPEN, 'Name' => $this->Translate('open'), 'Farbe' => -1],
                         ['Wert' => self::$VOLVO_WINDOW_STATE_CLOSED, 'Name' => $this->Translate('closed'), 'Farbe' => -1],
-                        ['Wert' => self::$VOLVO_WINDOW_STATE_AJAR, 'Name' => $this->Translate('ajar'), 'Farbe' => -1],
+                        ['Wert' => self::$VOLVO_WINDOW_STATE_AJAR, 'Name' => $this->Translate('vent position'), 'Farbe' => -1],
                     ],
                 ];
                 break;
@@ -519,7 +519,10 @@ trait VolvoLocalLib
         if (isset($maps[$driveType])) {
             $ret = $this->Translate($maps[$driveType]['caption']);
         } else {
-            $ret = $this->Translate('Unknown drive type') . ' ' . $driveType;
+            $ret = $this->Translate('Unknown drive type');
+            if ($driveType != self::$VOLVO_DRIVE_TYPE_UNKNOWN) {
+                $ret .= ' ' . $driveType;
+            }
         }
         return $ret;
     }
